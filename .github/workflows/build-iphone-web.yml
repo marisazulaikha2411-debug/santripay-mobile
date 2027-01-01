@@ -1,0 +1,54 @@
+name: SantriPay iPhone web preview
+
+on:
+  push:
+    branches:
+      - feature/santripay-iphone-preview
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: santripay-iphone-web-preview
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Test interface
+        run: flutter test
+      - name: Build Flutter web preview
+        run: flutter build web --release --base-href /santripay-mobile/
+      - name: Preserve static assets
+        run: touch build/web/.nojekyll
+      - name: Upload web preview archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: santripay-iphone-web
+          path: build/web/
+          if-no-files-found: error
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy preview to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
