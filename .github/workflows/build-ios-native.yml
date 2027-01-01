@@ -1,0 +1,62 @@
+name: Build SantriPay native iOS
+
+on:
+  push:
+    branches:
+      - feature/santripay-ios-native
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios-device:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Prepare offline preview dependencies
+        run: |
+          # The preview has no Firebase calls. Keep Firebase in source for the later online release.
+          sed -i '' -E '/^  (firebase_core|firebase_auth|cloud_firestore):/d' pubspec.yaml
+          flutter pub get
+      - name: Verify native configuration
+        run: |
+          plutil -lint ios/Runner/Info.plist
+          xcodebuild -version
+      - name: Prepare native launcher icon
+        run: |
+          icon_dir=ios/Runner/Assets.xcassets/AppIcon.appiconset
+          ruby -rjson -e 'JSON.parse(File.read(ARGV[0]))["images"].each { |i| next unless i["filename"]; size=(i["size"].split("x").first.to_f*i["scale"].to_f).round; puts [i["filename"],size].join(" ") }' "$icon_dir/Contents.json" | while read -r name size; do
+            sips -z "$size" "$size" assets/logo_arraudhoh.png --out "$icon_dir/$name" >/dev/null
+          done
+      - name: Test Flutter interface
+        run: flutter test
+      - name: Compile native iPhone application (unsigned)
+        run: flutter build ios --release --no-codesign
+      - name: Package unsigned native device IPA
+        run: |
+          test -d build/ios/iphoneos/Runner.app
+          test -f build/ios/iphoneos/Runner.app/Runner
+          file build/ios/iphoneos/Runner.app/Runner
+          plutil -lint build/ios/iphoneos/Runner.app/Info.plist
+          mkdir -p "$RUNNER_TEMP/santripay-ipa/Payload" artifacts
+          ditto build/ios/iphoneos/Runner.app "$RUNNER_TEMP/santripay-ipa/Payload/Runner.app"
+          (cd "$RUNNER_TEMP/santripay-ipa" && zip -qry "$GITHUB_WORKSPACE/artifacts/SantriPay-iOS-unsigned.ipa" Payload)
+          unzip -t artifacts/SantriPay-iOS-unsigned.ipa
+          cat > artifacts/README.txt <<'EOF'
+          SantriPay native iOS preview - ARM64 device application.
+          This IPA is UNSIGNED and is NOT installable on a normal iPhone as delivered.
+          To install, sign and provision it using Apple's authorized development or distribution process.
+          Use only demo data; Firebase and real payments are not enabled.
+          EOF
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: SantriPay-iOS-unsigned
+          path: artifacts/
+          if-no-files-found: error
