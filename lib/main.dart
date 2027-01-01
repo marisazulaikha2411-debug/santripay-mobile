@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 
@@ -70,7 +71,8 @@ class RoleSelectionPage extends StatelessWidget {
                   padding: const EdgeInsets.all(9),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(28),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: gold.withOpacity(.75), width: 1.4),
                     boxShadow: [
                       BoxShadow(
                         color: forest.withOpacity(.10),
@@ -235,9 +237,9 @@ class _LoginPageState extends State<LoginPage> {
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(22),
+                  shape: BoxShape.circle,
                 ),
-                child: Image.asset('assets/logo_arraudhoh.png'),
+                child: ClipOval(child: Image.asset('assets/logo_arraudhoh.png', fit: BoxFit.cover)),
               ),
               const SizedBox(height: 22),
               Text(
@@ -483,14 +485,14 @@ class _HomeShellState extends State<HomeShell> {
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: const Color(0xFFE5EBDD)),
+              shape: BoxShape.circle,
+              border: Border.all(color: gold.withOpacity(.65)),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(99),
               child: Image.asset(
                 'assets/logo_arraudhoh.png',
-                fit: BoxFit.contain,
+                fit: BoxFit.cover,
               ),
             ),
           ),
