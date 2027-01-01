@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:left="20dp" android:top="20dp" android:right="20dp" android:bottom="20dp">
+    <shape android:shape="oval">
+      <solid android:color="#FFFFFF"/>
+      <stroke android:width="2dp" android:color="#D6A72C"/>
+    </shape>
+  </item>
+  <item android:left="31dp" android:top="31dp" android:right="31dp" android:bottom="31dp">
+    <bitmap android:src="@drawable/arraudhoh_logo" android:gravity="fill" android:antialias="true" android:filter="true"/>
+  </item>
+</layer-list>
