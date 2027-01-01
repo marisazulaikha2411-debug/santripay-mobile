@@ -1,11 +1,17 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/services.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp();
+  // UI preview: Firebase activation is intentionally deferred until auth and rules are ready.
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    systemNavigationBarColor: paper,
+    systemNavigationBarIconBrightness: Brightness.dark,
+  ));
 
   runApp(const ArraudhohSantriPayApp());
 }
@@ -13,7 +19,7 @@ Future<void> main() async {
 const Color forest = Color(0xFF064E3B);
 const Color green = Color(0xFF087A55);
 const Color gold = Color(0xFFD6A72C);
-const Color paper = Color(0xFFF7F8F3);
+const Color paper = Color(0xFFF0F4EF);
 const Color ink = Color(0xFF18352B);
 
 class ArraudhohSantriPayApp extends StatelessWidget {
@@ -28,6 +34,21 @@ class ArraudhohSantriPayApp extends StatelessWidget {
           scaffoldBackgroundColor: paper,
           colorScheme: ColorScheme.fromSeed(seedColor: forest, primary: forest),
           fontFamily: 'Roboto',
+          appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: forest, elevation: 0),
+          inputDecorationTheme: InputDecorationTheme(
+            filled: true, fillColor: Colors.white.withOpacity(.82),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: BorderSide.none),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: const BorderSide(color: Color(0xFFDCE7DF))),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: const BorderSide(color: green, width: 1.5)),
+          ),
+          filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+            backgroundColor: forest, foregroundColor: Colors.white,
+            minimumSize: const Size(0, 50),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
+          )),
+          snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating, backgroundColor: forest),
+          bottomSheetTheme: const BottomSheetThemeData(backgroundColor: paper, showDragHandle: true),
+
         ),
         home: const RoleSelectionPage(),
       );
@@ -55,127 +76,145 @@ extension UserRoleInfo on UserRole {
       };
 }
 
+class BrandMark extends StatelessWidget {
+  const BrandMark({super.key, this.size = 64});
+  final double size;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size, height: size, padding: EdgeInsets.all(size * .065),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle, color: Colors.white,
+      border: Border.all(color: gold, width: 1.5),
+      boxShadow: [BoxShadow(color: forest.withOpacity(.19), blurRadius: 22, offset: const Offset(0, 7))],
+    ),
+    child: ClipOval(child: Image.asset('assets/logo_arraudhoh.png', fit: BoxFit.contain)),
+  );
+}
+
+class AmbientBackground extends StatelessWidget {
+  const AmbientBackground({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand, children: [
+      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+        colors: [Color(0xFFDCEDE3), Color(0xFFF5F7F2), Color(0xFFE8EEE4)],
+        begin: Alignment.topLeft, end: Alignment.bottomRight,
+      ))),
+      Positioned(top: -150, right: -130, child: Container(width: 340, height: 340, decoration: const BoxDecoration(
+        shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0x8063B79A), Color(0x0063B79A)]),
+      ))),
+      Positioned(bottom: -80, left: -100, child: Container(width: 300, height: 300, decoration: const BoxDecoration(
+        shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0x45D6A72C), Color(0x00D6A72C)]),
+      ))),
+      child,
+    ],
+  );
+}
+
+class GlassCard extends StatelessWidget {
+  const GlassCard({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.radius = 24});
+  final Widget child;
+  final EdgeInsets padding;
+  final double radius;
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(radius), boxShadow: [
+      BoxShadow(color: forest.withOpacity(.055), blurRadius: 24, offset: const Offset(0, 9)),
+    ]),
+    child: ClipRRect(borderRadius: BorderRadius.circular(radius), child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+      child: Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [Colors.white.withOpacity(.91), Colors.white.withOpacity(.64)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+          borderRadius: BorderRadius.circular(radius), border: Border.all(color: Colors.white.withOpacity(.88)),
+        ),
+        child: child,
+      ),
+    )),
+  );
+}
+
+class EmeraldPanel extends StatelessWidget {
+  const EmeraldPanel({super.key, required this.child, this.padding = const EdgeInsets.all(22)});
+  final Widget child;
+  final EdgeInsets padding;
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(28),
+      boxShadow: [BoxShadow(color: forest.withOpacity(.25), blurRadius: 25, offset: const Offset(0, 12))],
+    ),
+    child: ClipRRect(borderRadius: BorderRadius.circular(28), child: Stack(children: [
+      const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [Color(0xFF148A64), Color(0xFF064E3B), Color(0xFF062A23)], stops: [0, .55, 1], begin: Alignment.topLeft, end: Alignment.bottomRight),
+      ))),
+      Positioned(top: -90, right: -55, child: Container(width: 225, height: 225, decoration: const BoxDecoration(
+        shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0x77E0C369), Color(0x00E0C369)]),
+      ))),
+      Positioned(right: -60, bottom: -110, child: Container(width: 260, height: 260, decoration: BoxDecoration(
+        shape: BoxShape.circle, border: Border.all(color: Colors.white.withOpacity(.16), width: 35),
+      ))),
+      Container(padding: padding, decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withOpacity(.27)),
+      ), child: child),
+    ])),
+  );
+}
+
 class RoleSelectionPage extends StatelessWidget {
   const RoleSelectionPage({super.key});
-
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 38, 24, 28),
-            children: [
-              Center(
-                child: Container(
-                  width: 104,
-                  height: 104,
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: gold.withOpacity(.75), width: 1.4),
-                    boxShadow: [
-                      BoxShadow(
-                        color: forest.withOpacity(.10),
-                        blurRadius: 22,
-                        offset: const Offset(0, 8),
-                      )
-                    ],
-                  ),
-                  child: Image.asset('assets/logo_arraudhoh.png'),
-                ),
-              ),
-              const SizedBox(height: 22),
-              const Text(
-                'ARRAUDHOH SANTRIPAY',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: forest,
-                  fontSize: 21,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: .8,
-                ),
-              ),
-              const SizedBox(height: 7),
-              const Text(
-                'Silakan pilih jenis akun untuk melanjutkan',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black54, fontSize: 13),
-              ),
-              const SizedBox(height: 32),
-              ...UserRole.values.map(
-                (role) => Padding(
-                  padding: const EdgeInsets.only(bottom: 13),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(20),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => LoginPage(role: role),
-                      ),
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFE5EBDD)),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 52,
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE8F2E9),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Icon(role.icon, color: forest, size: 26),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  role.label,
-                                  style: const TextStyle(
-                                    color: forest,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  role.description,
-                                  style: const TextStyle(
-                                    color: Colors.black54,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            color: gold,
-                            size: 17,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Pondok Pesantren Arraudhoh · Bogor',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black45, fontSize: 11),
-              ),
-            ],
-          ),
-        ),
-      );
+    body: AmbientBackground(child: SafeArea(child: ListView(
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 26),
+      children: [
+        EmeraldPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [
+            BrandMark(size: 58), SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('ARRAUDHOH', style: TextStyle(color: Colors.white, letterSpacing: 1.7, fontSize: 13, fontWeight: FontWeight.w800)),
+              Text('SantriPay', style: TextStyle(color: Color(0xFFFFE19A), fontSize: 23, fontWeight: FontWeight.w900)),
+            ])),
+          ]),
+          const SizedBox(height: 36),
+          const Text('Satu tempat untuk\nsetiap kebutuhan santri.', style: TextStyle(fontSize: 28, height: 1.12, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -.7)),
+          const SizedBox(height: 12),
+          const Text('Kelola saldo, pantau pengeluaran, dan terhubung dengan pondok.', style: TextStyle(color: Colors.white70, height: 1.5, fontSize: 13)),
+          const SizedBox(height: 24),
+          Row(children: [
+            Container(width: 8, height: 8, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFFFD98A))),
+            const SizedBox(width: 8),
+            const Text('Pratinjau aplikasi', style: TextStyle(color: Colors.white70, fontSize: 11)),
+          ]),
+        ])),
+        const SizedBox(height: 27),
+        const Text('Masuk sebagai', style: TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w800, letterSpacing: -.5)),
+        const SizedBox(height: 7),
+        const Text('Pilih jenis akun yang sesuai.', style: TextStyle(color: Colors.black54, fontSize: 13)),
+        const SizedBox(height: 15),
+        ...UserRole.values.map((role) => Padding(padding: const EdgeInsets.only(bottom: 11), child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () { HapticFeedback.selectionClick(); Navigator.push(context, MaterialPageRoute(builder: (_) => LoginPage(role: role))); },
+          child: GlassCard(padding: const EdgeInsets.all(15), child: Row(children: [
+            Container(width: 54, height: 54, decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(17), gradient: const LinearGradient(colors: [Color(0xFFD5EBDD), Color(0xFFF0F6ED)]),
+            ), child: Icon(role.icon, color: forest, size: 27)),
+            const SizedBox(width: 14),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(role.label, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ink)),
+              const SizedBox(height: 4),
+              Text(role.description, style: const TextStyle(fontSize: 12, color: Colors.black54, height: 1.3)),
+            ])),
+            const SizedBox(width: 8), const Icon(Icons.arrow_forward_rounded, color: green, size: 20),
+          ])),
+        ))),
+        const SizedBox(height: 13),
+        const Text('Pondok Pesantren Arraudhoh · Bogor', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54, fontSize: 11)),
+      ],
+    ))),
+  );
 }
 
 class LoginPage extends StatefulWidget {
@@ -198,8 +237,8 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void signIn() {
-    if (username.text.trim().isEmpty || password.text.isEmpty) {
+  void signIn({bool preview = false}) {
+    if (!preview && (username.text.trim().isEmpty || password.text.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Isi nama pengguna dan kata sandi terlebih dahulu.'),
@@ -214,7 +253,7 @@ class _LoginPageState extends State<LoginPage> {
       MaterialPageRoute(
         builder: (_) => HomeShell(
           role: widget.role,
-          username: username.text.trim(),
+          username: preview ? 'Pengguna demo' : username.text.trim(),
         ),
       ),
       (route) => false,
@@ -227,20 +266,11 @@ class _LoginPageState extends State<LoginPage> {
           title: Text('Masuk sebagai ${widget.role.label}'),
           backgroundColor: paper,
         ),
-        body: SafeArea(
+        body: AmbientBackground(child: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 22, 24, 28),
             children: [
-              Container(
-                width: 76,
-                height: 76,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: ClipOval(child: Image.asset('assets/logo_arraudhoh.png', fit: BoxFit.cover)),
-              ),
+              const Align(alignment: Alignment.centerLeft, child: BrandMark(size: 76)),
               const SizedBox(height: 22),
               Text(
                 'Selamat datang, ${widget.role.label}',
@@ -264,7 +294,7 @@ class _LoginPageState extends State<LoginPage> {
                   prefixIcon: Icon(Icons.person_outline),
                   filled: true,
                   fillColor: Colors.white,
-                  border: OutlineInputBorder(),
+
                 ),
               ),
               const SizedBox(height: 14),
@@ -277,7 +307,7 @@ class _LoginPageState extends State<LoginPage> {
                   prefixIcon: const Icon(Icons.lock_outline),
                   filled: true,
                   fillColor: Colors.white,
-                  border: const OutlineInputBorder(),
+
                   suffixIcon: IconButton(
                     onPressed: () => setState(() => obscure = !obscure),
                     icon: Icon(
@@ -292,7 +322,7 @@ class _LoginPageState extends State<LoginPage> {
               SizedBox(
                 height: 52,
                 child: FilledButton(
-                  onPressed: signIn,
+                  onPressed: () => signIn(),
                   style: FilledButton.styleFrom(
                     backgroundColor: forest,
                     shape: RoundedRectangleBorder(
@@ -300,12 +330,14 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   child: const Text(
-                    'Masuk',
+                    'Masuk ke pratinjau',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 8),
+              TextButton(onPressed: () => signIn(preview: true), child: const Text('Lihat demo tanpa akun')),
+              const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(
@@ -313,13 +345,13 @@ class _LoginPageState extends State<LoginPage> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Text(
-                  'Catatan: ini masih prototipe. Username dan kata sandi belum diverifikasi dan belum terhubung ke database.',
+                  'Mode demo. Gunakan nama dan kata sandi contoh, bukan kredensial asli. Autentikasi belum aktif.',
                   style: TextStyle(color: forest, fontSize: 11, height: 1.5),
                 ),
               ),
             ],
           ),
-        ),
+        )),
       );
 }
 
@@ -339,6 +371,26 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int selected = 0;
+  bool showBalance = true;
+  int transactionFilter = 0;
+  bool unread = true;
+  int balance = 75000;
+  int childIndex = 0;
+  final List<Map<String, String>> students = [
+    {'name': 'Santri contoh 1', 'nis': 'AR-1025'},
+    {'name': 'Santri contoh 2', 'nis': 'AR-1026'},
+    {'name': 'Santri contoh 3', 'nis': 'AR-1027'},
+  ];
+  String studentSearch = '';
+  String money(int value) {
+    final digits = value.toString();
+    final out = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) out.write('.');
+      out.write(digits[i]);
+    }
+    return 'Rp ' + out.toString();
+  }
 
   final List<Map<String, dynamic>> transactions = [
     {
@@ -363,6 +415,10 @@ class _HomeShellState extends State<HomeShell> {
       'icon': Icons.shopping_bag_rounded,
     },
   ];
+
+  int totalFor(bool incoming) => transactions.where((item) => item['in'] == incoming).fold<int>(
+    0, (sum, item) => sum + (int.tryParse((item['amount'] as String).replaceAll(RegExp(r'[^0-9]'), '')) ?? 0),
+  );
 
   List<NavigationDestination> get destinations {
     switch (widget.role) {
@@ -463,39 +519,29 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: IndexedStack(index: selected, children: pages),
-      ),
-      bottomNavigationBar: NavigationBar(
-        height: 70,
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFE3F1E9),
-        selectedIndex: selected,
-        onDestinationSelected: (i) => setState(() => selected = i),
-        destinations: destinations,
+      body: AmbientBackground(child: SafeArea(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 260),
+          switchInCurve: Curves.easeOutCubic,
+          child: KeyedSubtree(key: ValueKey(selected), child: pages[selected]),
+        ),
+      )),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(color: paper, boxShadow: [BoxShadow(color: forest.withOpacity(.08), blurRadius: 24, offset: const Offset(0, -6))]),
+        child: NavigationBar(
+          height: 72, backgroundColor: const Color(0xFFF9FCF8),
+          indicatorColor: const Color(0xFFD8ECDE),
+          selectedIndex: selected,
+          onDestinationSelected: (i) { HapticFeedback.selectionClick(); setState(() => selected = i); },
+          destinations: destinations,
+        ),
       ),
     );
   }
 
   Widget brandHeader() => Row(
         children: [
-          Container(
-            width: 54,
-            height: 54,
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: gold.withOpacity(.65)),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: Image.asset(
-                'assets/logo_arraudhoh.png',
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
+          const BrandMark(size: 54),
           const SizedBox(width: 12),
           const Expanded(
             child: Column(
@@ -527,8 +573,12 @@ class _HomeShellState extends State<HomeShell> {
             ),
           ),
           IconButton(
-            onPressed: () => toast('Belum ada notifikasi baru.'),
-            icon: const Icon(Icons.notifications_none_rounded, color: forest),
+            tooltip: 'Notifikasi',
+            onPressed: openNotifications,
+            icon: Stack(clipBehavior: Clip.none, children: [
+              const Icon(Icons.notifications_none_rounded, color: forest, size: 27),
+              if (unread) const Positioned(right: -1, top: -1, child: CircleAvatar(radius: 4, backgroundColor: gold)),
+            ]),
           ),
         ],
       );
@@ -553,92 +603,52 @@ class _HomeShellState extends State<HomeShell> {
       );
 
   Widget whiteCard({required Widget child, EdgeInsets padding = const EdgeInsets.all(17)}) =>
-      Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(19),
-          border: Border.all(color: const Color(0xFFE8EBDD)),
-        ),
-        child: child,
-      );
+    GlassCard(child: child, padding: padding);
 
-  Widget balanceCard({String label = 'SALDO SANTRI'}) => Container(
-        padding: const EdgeInsets.all(21),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(25),
-          color: forest,
-          boxShadow: [
-            BoxShadow(
-              color: forest.withOpacity(.16),
-              blurRadius: 18,
-              offset: const Offset(0, 9),
-            ),
-          ],
+  Widget balanceCard({String label = 'Saldo santri'}) => EmeraldPanel(
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        const Icon(Icons.account_balance_wallet_outlined, color: Colors.white70, size: 20),
+        const SizedBox(width: 10),
+        Expanded(child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500))),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          tooltip: showBalance ? 'Sembunyikan saldo' : 'Tampilkan saldo',
+          onPressed: () { HapticFeedback.selectionClick(); setState(() => showBalance = !showBalance); },
+          icon: Icon(showBalance ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: Colors.white70, size: 21),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  Icons.account_balance_wallet_outlined,
-                  color: Colors.white70,
-                  size: 19,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 11,
-                    letterSpacing: 1.3,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const Spacer(),
-                const Icon(
-                  Icons.verified_user_outlined,
-                  color: gold,
-                  size: 20,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Rp 75.000',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 30,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: 5),
-            const Text(
-              'Contoh tampilan saldo · belum terhubung',
-              style: TextStyle(color: Colors.white60, fontSize: 10),
-            ),
-            const SizedBox(height: 18),
-            const Row(
-              children: [
-                Text(
-                  'AR-••••-1025',
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
-                ),
-                Spacer(),
-                Text(
-                  'SANTRI',
-                  style: TextStyle(
-                    color: gold,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
+      ]),
+      const SizedBox(height: 7),
+      AnimatedSwitcher(duration: const Duration(milliseconds: 180), child: Text(
+        showBalance ? money(widget.role == UserRole.waliSantri && childIndex == 1 ? 42000 : balance) : '••••••••', key: ValueKey(showBalance),
+        style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -1.5),
+      )),
+      const SizedBox(height: 5),
+      const Text('Saldo simulasi', style: TextStyle(color: Colors.white70, fontSize: 12)),
+      const SizedBox(height: 26),
+      Row(children: [
+        Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7), decoration: BoxDecoration(
+          color: Colors.white.withOpacity(.12), borderRadius: BorderRadius.circular(30), border: Border.all(color: Colors.white.withOpacity(.2)),
+        ), child: const Row(children: [Icon(Icons.credit_card_rounded, size: 15, color: Colors.white), SizedBox(width: 7), Text('Saldo virtual', style: TextStyle(color: Colors.white, fontSize: 11))])),
+        const Spacer(),
+        const Text('SantriPay', style: TextStyle(color: Color(0xFFFFD98A), fontSize: 15, fontWeight: FontWeight.w800)),
+      ]),
+    ]),
+  );
+
+  void openNotifications() {
+    setState(() => unread = false);
+    showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (context) => SafeArea(child: Padding(
+      padding: const EdgeInsets.fromLTRB(22, 0, 22, 24),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        pageHeading('Notifikasi', 'Contoh pemberitahuan aplikasi.'),
+        const SizedBox(height: 15),
+        whiteCard(child: const ListTile(contentPadding: EdgeInsets.zero, leading: CircleAvatar(backgroundColor: Color(0xFFDCEEE3), child: Icon(Icons.check_rounded, color: forest)), title: Text('Pembayaran tercatat'), subtitle: Text('Contoh: admin mencatat pengisian saldo Rp50.000.'))),
+        const SizedBox(height: 10),
+        whiteCard(child: const ListTile(contentPadding: EdgeInsets.zero, leading: CircleAvatar(backgroundColor: Color(0xFFFFF2D4), child: Icon(Icons.info_outline, color: forest)), title: Text('Selamat datang di SantriPay'), subtitle: Text('Notifikasi online akan tersedia setelah layanan diaktifkan.'))),
+      ]),
+    )));
+  }
 
   Widget santriDashboard() => ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -646,7 +656,7 @@ class _HomeShellState extends State<HomeShell> {
           brandHeader(),
           const SizedBox(height: 25),
           const Text(
-            'Assalamu’alaikum 👋',
+            'Assalamu’alaikum',
             style: TextStyle(
               fontSize: 23,
               fontWeight: FontWeight.w800,
@@ -719,7 +729,7 @@ class _HomeShellState extends State<HomeShell> {
           brandHeader(),
           const SizedBox(height: 25),
           const Text(
-            'Assalamu’alaikum 👋',
+            'Assalamu’alaikum',
             style: TextStyle(
               fontSize: 23,
               fontWeight: FontWeight.w800,
@@ -731,6 +741,20 @@ class _HomeShellState extends State<HomeShell> {
             style: const TextStyle(color: Colors.black54, fontSize: 13),
           ),
           const SizedBox(height: 20),
+          DropdownButtonFormField<int>(
+            value: childIndex, isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Pilih putra / putri', prefixIcon: Icon(Icons.school_outlined)),
+            items: const [
+              DropdownMenuItem(value: 0, child: Text('Santri contoh 1 · AR-1025')),
+              DropdownMenuItem(value: 1, child: Text('Santri contoh 2 · AR-1026')),
+            ],
+            onChanged: (value) => setState(() => childIndex = value ?? 0),
+          ),
+          const SizedBox(height: 14),
+          balanceCard(label: 'Saldo anak'),
+          const SizedBox(height: 16),
+          adminMenu(Icons.account_balance_rounded, 'Panduan pembayaran', 'Transfer ke rekening resmi pondok', openPaymentGuide),
+          const SizedBox(height: 12),
           whiteCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -750,22 +774,22 @@ class _HomeShellState extends State<HomeShell> {
                   child: Icon(Icons.school_rounded, color: forest, size: 30),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Nama santri contoh',
-                  style: TextStyle(
+                Text(
+                  students[childIndex]['name']!,
+                  style: const TextStyle(
                     color: ink,
                     fontWeight: FontWeight.w900,
                     fontSize: 16,
                   ),
                 ),
-                const Text(
-                  'NIS: AR-1025 · Status: Aktif',
-                  style: TextStyle(color: Colors.black54, fontSize: 11),
+                Text(
+                  'NIS: ' + students[childIndex]['nis']! + ' · Status: Aktif',
+                  style: const TextStyle(color: Colors.black54, fontSize: 11),
                 ),
                 const SizedBox(height: 15),
                 const Divider(),
-                const InfoLine(label: 'Saldo saat ini', value: 'Rp 75.000'),
-                const InfoLine(label: 'Transaksi terbaru', value: 'Kantin · Rp12.000'),
+                InfoLine(label: 'Saldo saat ini', value: money(childIndex == 0 ? balance : 42000)),
+                const InfoLine(label: 'Jenis data', value: 'Simulasi'),
               ],
             ),
           ),
@@ -815,12 +839,22 @@ class _HomeShellState extends State<HomeShell> {
             style: const TextStyle(color: Colors.black54, fontSize: 13),
           ),
           const SizedBox(height: 20),
-          const Row(
+          EmeraldPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Pencatatan pembayaran', style: TextStyle(color: Colors.white70, fontSize: 13)),
+            const SizedBox(height: 8),
+            const Text('Terima & verifikasi', style: TextStyle(color: Colors.white, fontSize: 26, letterSpacing: -.6, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            const Text('Catat transfer wali santri yang sudah diterima di rekening pondok.', style: TextStyle(color: Colors.white70, height: 1.4, fontSize: 12)),
+            const SizedBox(height: 14),
+            FilledButton.icon(onPressed: openRecordPayment, style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF6D78A), foregroundColor: forest), icon: const Icon(Icons.add_rounded), label: const Text('Input pembayaran')),
+          ])),
+          const SizedBox(height: 16),
+          Row(
             children: [
               Expanded(
                 child: AdminMetric(
                   title: 'Total Santri',
-                  value: '120',
+                  value: students.length.toString(),
                   icon: Icons.groups_rounded,
                 ),
               ),
@@ -828,19 +862,19 @@ class _HomeShellState extends State<HomeShell> {
               Expanded(
                 child: AdminMetric(
                   title: 'Transaksi',
-                  value: '38',
+                  value: transactions.length.toString(),
                   icon: Icons.receipt_long_rounded,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 11),
-          const Row(
+          Row(
             children: [
               Expanded(
                 child: AdminMetric(
                   title: 'Pemasukan',
-                  value: 'Rp50 rb',
+                  value: money(totalFor(true)),
                   icon: Icons.trending_up_rounded,
                 ),
               ),
@@ -848,7 +882,7 @@ class _HomeShellState extends State<HomeShell> {
               Expanded(
                 child: AdminMetric(
                   title: 'Pengeluaran',
-                  value: 'Rp37 rb',
+                  value: money(totalFor(false)),
                   icon: Icons.trending_down_rounded,
                 ),
               ),
@@ -901,9 +935,10 @@ class _HomeShellState extends State<HomeShell> {
                 width: 55,
                 height: 55,
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE5EBDD)),
+                  gradient: const LinearGradient(colors: [Color(0xFFEAF5EC), Color(0xFFCEE8D9)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                  borderRadius: BorderRadius.circular(19),
+                  border: Border.all(color: Colors.white),
+                  boxShadow: [BoxShadow(color: forest.withOpacity(.06), blurRadius: 12, offset: const Offset(0, 5))],
                 ),
                 child: Icon(icon, color: green, size: 25),
               ),
@@ -980,63 +1015,128 @@ class _HomeShellState extends State<HomeShell> {
       );
 
   Widget childPage() => ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          pageHeading('Data Anak', 'Informasi santri yang terhubung dengan akun wali.'),
-          const SizedBox(height: 18),
-          whiteCard(
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Nama santri contoh',
-                  style: TextStyle(
-                    color: forest,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 17,
-                  ),
-                ),
-                SizedBox(height: 12),
-                InfoLine(label: 'NIS', value: 'AR-1025'),
-                InfoLine(label: 'Kelas / Marhalah', value: 'Belum diisi'),
-                InfoLine(label: 'Status', value: 'Aktif'),
-                InfoLine(label: 'Saldo contoh', value: 'Rp 75.000'),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          const Text(
-            'Data ini belum terhubung ke akun santri sebenarnya.',
-            style: TextStyle(color: Colors.black54, fontSize: 11),
-          ),
-        ],
-      );
+    padding: const EdgeInsets.all(20), children: [
+      pageHeading('Data anak', 'Pilih santri untuk melihat ringkasan saldo.'),
+      const SizedBox(height: 18),
+      for (var i = 0; i < 2; i++)
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () { setState(() { childIndex = i; selected = 0; }); HapticFeedback.selectionClick(); },
+          child: whiteCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const CircleAvatar(backgroundColor: Color(0xFFDCEEE3), radius: 26, child: Icon(Icons.school_outlined, color: forest)),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(students[i]['name']!, style: const TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w800)),
+                Text(students[i]['nis']!, style: const TextStyle(color: Colors.black54)),
+              ])),
+              const Icon(Icons.arrow_forward_rounded, color: green),
+            ]),
+            const SizedBox(height: 17),
+            InfoLine(label: 'Saldo simulasi', value: money(i == 0 ? balance : 42000)),
+            const InfoLine(label: 'Status akun', value: 'Aktif (contoh)'),
+          ])),
+        )),
+      const Text('Hubungan akun wali dan santri belum diverifikasi.', style: TextStyle(color: Colors.black54, fontSize: 12)),
+    ],
+  );
 
   Widget studentManagementPage() => ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          pageHeading('Kelola Santri', 'Daftar santri pada sistem contoh.'),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 48,
-            child: FilledButton.icon(
-              onPressed: () => toast('Form tambah santri belum dihubungkan.'),
-              icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: const Text('Tambah Data Santri'),
-              style: FilledButton.styleFrom(backgroundColor: forest),
-            ),
+    padding: const EdgeInsets.all(20), children: [
+      pageHeading('Kelola santri', 'Daftar santri dalam mode demo.'),
+      const SizedBox(height: 18),
+      TextFormField(
+        initialValue: studentSearch,
+        decoration: const InputDecoration(hintText: 'Cari nama atau NIS', prefixIcon: Icon(Icons.search_rounded)),
+        onChanged: (value) => setState(() => studentSearch = value.toLowerCase().trim()),
+      ),
+      const SizedBox(height: 12),
+      FilledButton.icon(onPressed: openAddStudent, icon: const Icon(Icons.person_add_alt_1_rounded), label: const Text('Tambah data santri')),
+      const SizedBox(height: 18),
+      for (final student in students.where((item) => item.values.any((v) => v.toLowerCase().contains(studentSearch))))
+        studentTile(student['name']!, student['nis']!, 'Aktif'),
+      if (!students.any((item) => item.values.any((v) => v.toLowerCase().contains(studentSearch))))
+        const Center(child: Padding(padding: EdgeInsets.all(22), child: Text('Tidak ada santri yang cocok.'))),
+    ],
+  );
+
+  Future<void> openAddStudent() async {
+    String name = '', nis = '';
+    final result = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+      title: const Text('Tambah santri (demo)'),
+      content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(decoration: const InputDecoration(labelText: 'Nama santri'), onChanged: (v) => name = v),
+        const SizedBox(height: 10),
+        TextField(decoration: const InputDecoration(labelText: 'NIS'), onChanged: (v) => nis = v),
+      ])),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Simpan')),
+      ],
+    ));
+    if (!mounted || result != true) return;
+    if (name.trim().isEmpty || nis.trim().isEmpty) { toast('Nama dan NIS harus diisi.'); return; }
+    if (students.any((item) => item['nis']!.toLowerCase() == nis.trim().toLowerCase())) { toast('NIS sudah ada.'); return; }
+    setState(() => students.add({'name': name.trim(), 'nis': nis.trim()}));
+    toast('Data ditambahkan sementara pada sesi demo.');
+  }
+
+  Future<void> openRecordPayment() async {
+    int student = 0;
+    String amount = '';
+    bool confirmed = false;
+    final result = await showDialog<bool>(context: context, builder: (dialogContext) => StatefulBuilder(
+      builder: (context, update) => AlertDialog(
+        title: const Text('Catat pembayaran'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Simulasi saja. Tidak memindahkan uang.', style: TextStyle(color: Colors.black54, fontSize: 12)),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<int>(
+            isExpanded: true, value: student, decoration: const InputDecoration(labelText: 'Santri'),
+            items: List.generate(students.length, (i) => DropdownMenuItem(value: i, child: Text(students[i]['name']!, overflow: TextOverflow.ellipsis))),
+            onChanged: (i) => update(() => student = i ?? 0),
           ),
-          const SizedBox(height: 15),
-          studentTile('Ahmad Fulan', 'AR-1025', 'Aktif'),
-          studentTile('Muhammad Fulan', 'AR-1026', 'Aktif'),
-          studentTile('Abdullah Fulan', 'AR-1027', 'Aktif'),
-          const SizedBox(height: 10),
-          const Text(
-            'Daftar ini masih data contoh. Pengelolaan data sebenarnya memerlukan database.',
-            style: TextStyle(color: Colors.black54, fontSize: 11),
-          ),
+          const SizedBox(height: 12),
+          TextField(keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)], decoration: const InputDecoration(labelText: 'Nominal (Rp)'), onChanged: (v) => update(() => amount = v)),
+          const SizedBox(height: 8),
+          CheckboxListTile(contentPadding: EdgeInsets.zero, value: confirmed, onChanged: (v) => update(() => confirmed = v ?? false),
+            title: const Text('Transfer sudah diterima (simulasi)', style: TextStyle(fontSize: 13))),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')),
+          FilledButton(onPressed: confirmed && (int.tryParse(amount) ?? 0) > 0 ? () => Navigator.pop(dialogContext, true) : null, child: const Text('Catat')),
         ],
-      );
+      ),
+    ));
+    if (!mounted || result != true) return;
+    final value = int.tryParse(amount) ?? 0;
+    if (value <= 0) return;
+    setState(() {
+      if (student == 0) balance += value;
+      transactions.insert(0, {'title': 'Pembayaran tercatat', 'detail': students[student]['name']! + ' · Simulasi', 'amount': '+ ' + money(value), 'in': true, 'icon': Icons.account_balance_rounded});
+      unread = true;
+    });
+    HapticFeedback.mediumImpact();
+    toast('Pembayaran simulasi tercatat pada sesi admin.');
+  }
+
+  void openPaymentGuide() {
+    showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (context) => SafeArea(child: SingleChildScrollView(child: Padding(
+      padding: const EdgeInsets.fromLTRB(22, 0, 22, 24),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        pageHeading('Pembayaran ke pondok', 'Alur pembayaran wali santri.'),
+        const SizedBox(height: 16),
+        whiteCard(child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          InfoLine(label: 'Bank', value: 'Belum dikonfigurasi'),
+          InfoLine(label: 'Rekening', value: 'Belum tersedia'),
+          Divider(),
+          Text('1. Transfer melalui rekening resmi pondok.\n2. Simpan bukti transfer.\n3. Admin memverifikasi dan mencatat pembayaran.\n4. Status pembayaran muncul setelah layanan online aktif.', style: TextStyle(color: ink, height: 1.65, fontSize: 13)),
+        ])),
+        const SizedBox(height: 12),
+        const Text('Jangan melakukan transfer berdasarkan tampilan demo ini.', style: TextStyle(color: Colors.black54, fontSize: 12)),
+      ]),
+    ))));
+  }
 
   Widget studentTile(String name, String nis, String status) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
@@ -1107,7 +1207,18 @@ class _HomeShellState extends State<HomeShell> {
             ),
           ),
           const SizedBox(height: 14),
-          ...transactions.map(transactionTile),
+          Wrap(spacing: 8, runSpacing: 6, children: [
+            for (var i = 0; i < 3; i++) ChoiceChip(
+              label: Text(['Semua', 'Masuk', 'Keluar'][i]),
+              selected: transactionFilter == i,
+              onSelected: (_) => setState(() => transactionFilter = i),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          if (widget.role == UserRole.waliSantri && childIndex == 1)
+            whiteCard(child: const Text('Belum ada transaksi untuk santri contoh 2.'))
+          else
+            ...transactions.where((t) => transactionFilter == 0 || (transactionFilter == 1 && t['in'] == true) || (transactionFilter == 2 && t['in'] == false)).map(transactionTile),
         ],
       );
 
@@ -1116,9 +1227,9 @@ class _HomeShellState extends State<HomeShell> {
         children: [
           pageHeading('Laporan Keuangan', 'Ringkasan aktivitas transaksi aplikasi.'),
           const SizedBox(height: 16),
-          reportCard('Total pemasukan', 'Rp 50.000', Icons.trending_up_rounded, green),
-          reportCard('Total pengeluaran', 'Rp 37.000', Icons.trending_down_rounded, const Color(0xFFC65B4B)),
-          reportCard('Saldo contoh', 'Rp 75.000', Icons.account_balance_wallet_rounded, gold),
+          reportCard('Total pemasukan', money(totalFor(true)), Icons.trending_up_rounded, green),
+          reportCard('Total pengeluaran', money(totalFor(false)), Icons.trending_down_rounded, const Color(0xFFC65B4B)),
+          reportCard('Saldo santri contoh 1', money(balance), Icons.account_balance_wallet_rounded, gold),
           const SizedBox(height: 8),
           const Text(
             'Angka ini hanya contoh visual, bukan laporan keuangan aktual.',
@@ -1182,7 +1293,7 @@ class _HomeShellState extends State<HomeShell> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Center(
-                  child: Image.asset('assets/logo_arraudhoh.png', height: 75),
+                  child: BrandMark(size: 75),
                 ),
                 const SizedBox(height: 16),
                 const Center(
@@ -1270,7 +1381,7 @@ class _HomeShellState extends State<HomeShell> {
             child: const Column(
               children: [
                 InfoLine(label: 'Aplikasi', value: 'Arraudhoh SantriPay'),
-                InfoLine(label: 'Versi', value: '1.2.0 · Role Preview'),
+                InfoLine(label: 'Mode aplikasi', value: 'Pratinjau desain'),
                 InfoLine(label: 'Autentikasi', value: 'Belum terhubung database'),
               ],
             ),
@@ -1408,9 +1519,10 @@ class AdminMetric extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE8EBDD)),
+          gradient: const LinearGradient(colors: [Colors.white, Color(0xDDF2F8F2)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: Colors.white),
+          boxShadow: [BoxShadow(color: forest.withOpacity(.055), blurRadius: 18, offset: const Offset(0, 7))],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
